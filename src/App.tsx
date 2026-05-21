@@ -81,6 +81,7 @@ export default function App() {
   const [micMuted, setMicMuted] = useState<boolean>(false);
   const [recentAction, setRecentAction] = useState<ToolActionLog | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [showHostingGuide, setShowHostingGuide] = useState<boolean>(false);
 
   // References to bypass React stale closures in WebSocket/Audio callbacks
   const micMutedRef = useRef(micMuted);
@@ -465,11 +466,23 @@ export default function App() {
           </div>
         </div>
 
-        {/* User HUD Box */}
-        <div className="hidden sm:flex items-center gap-3 font-mono text-xs border border-white/10 px-3 py-1.5 rounded-lg bg-black/30">
-          <Cpu size={14} className="opacity-60" style={{ color: currentThemeConfig.primary }} />
-          <span className="text-gray-400">User:</span>
-          <span className="font-semibold text-white tracking-wide">Mohammed Faijan</span>
+        {/* User HUD Box & Hosting Guide Button */}
+        <div className="flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3 font-mono text-xs border border-white/10 px-3 py-1.5 rounded-lg bg-black/30">
+            <Cpu size={14} className="opacity-60" style={{ color: currentThemeConfig.primary }} />
+            <span className="text-gray-400">User:</span>
+            <span className="font-semibold text-white tracking-wide">Mohammed Faijan</span>
+          </div>
+
+          <button 
+            type="button"
+            onClick={() => setShowHostingGuide(!showHostingGuide)}
+            className="flex items-center gap-1.5 px-3 py-1.5 border hover:bg-white/5 border-white/10 text-white font-mono text-xs rounded-lg transition-colors cursor-pointer"
+            style={{ borderColor: showHostingGuide ? currentThemeConfig.primary : undefined }}
+          >
+            <Sparkles size={13} style={{ color: currentThemeConfig.primary }} className={showHostingGuide ? "animate-spin" : ""} />
+            <span className="text-white hover:text-white">होस्टिंग गाइड (Guide)</span>
+          </button>
         </div>
 
         {/* Theme select controls */}
@@ -492,19 +505,38 @@ export default function App() {
         </div>
       </header>
 
-      {/* Error alert bannar */}
+      {/* Error alert banner & Hosting Diagnostic Advisory */}
       {apiError && (
-        <div className="relative z-20 m-4 p-3 bg-red-950/40 border border-red-500/20 text-red-300 rounded-lg flex items-center gap-3 text-xs sm:text-sm animate-pulse-slow">
-          <AlertCircle size={16} className="text-red-400 shrink-0" />
-          <div className="flex-1">
-            <span className="font-bold">Error:</span> {apiError}
+        <div className="relative z-20 m-4 p-4 bg-red-950/50 border border-red-500/30 text-red-100 rounded-xl flex flex-col gap-3 text-xs sm:text-sm animate-pulse-slow">
+          <div className="flex items-center gap-3">
+            <AlertCircle size={18} className="text-red-400 shrink-0" />
+            <div className="flex-1 font-sans">
+              <span className="font-bold text-white">सिस्टम अलर्ट (System Alert):</span> {apiError}
+            </div>
+            <button 
+              onClick={() => setApiError(null)} 
+              className="text-xs text-gray-400 underline hover:text-white"
+            >
+              खत्म करें (Clear)
+            </button>
           </div>
-          <button 
-            onClick={() => setApiError(null)} 
-            className="text-[10px] underline hover:text-white"
-          >
-            Clear
-          </button>
+          
+          {/* Automatic hosting advisory for Faijan when error occurs */}
+          <div className="p-3 border border-red-500/10 rounded-lg bg-black/40 font-mono text-xs text-red-200 flex flex-col gap-1.5">
+            <p className="font-semibold text-white">⚠️ CONNECTION LIMIT ADVISORY (होस्टिंग की जानकारी):</p>
+            <p className="font-sans text-gray-300">
+              Faijan, Vercel एक **Serverless** होस्टिंग है जो continuous WebSocket connections को सपोर्ट नहीं करती। इसलिए वहां NOVA बार-बार डिस्कनेक्ट होगी।
+            </p>
+            <p className="font-sans text-gray-200 mt-1 font-semibold">NOVA को सही से चलाने के तरीके:</p>
+            <ul className="list-disc pl-5 font-sans text-gray-300 flex flex-col gap-1">
+              <li>
+                <strong>AI Studio Share:</strong> ऊपर दिए AI Studio के "Share Build" या "Deploy" बटन का उपयोग करें, यह इसे Google Cloud Run पर पूरी तरह सक्रिय और चालू रखेगा!
+              </li>
+              <li>
+                <strong>Railway / Render:</strong> आप इसे GitHub के माध्यम से Railway, Render या Kinsta पर पब्लिश करें, जहां persistent Node containers / services सदा के लिए ऐक्टिव रहती हैं।
+              </li>
+            </ul>
+          </div>
         </div>
       )}
 
@@ -728,6 +760,83 @@ export default function App() {
         </div>
 
       </footer>
+
+      {/* Holographic interactive Hosting Guide Modal */}
+      {showHostingGuide && (
+        <div className="absolute inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-4">
+          <div 
+            className="w-full max-w-lg rounded-2xl p-6 border glass-panel transition-all shadow-2xl relative"
+            style={{ 
+              borderColor: currentThemeConfig.primary,
+              boxShadow: `0 10px 50px -10px ${currentThemeConfig.shadow}`
+            }}
+          >
+            <div className="absolute top-4 right-4">
+              <button 
+                onClick={() => setShowHostingGuide(false)}
+                className="w-8 h-8 rounded-full flex items-center justify-center border border-white/10 hover:bg-white/10 text-gray-400 hover:text-white transition-colors cursor-pointer font-mono"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles size={20} style={{ color: currentThemeConfig.primary }} />
+              <h2 className="text-xl font-bold uppercase tracking-wider text-white">
+                NOVA होस्टिंग गाइड (Faijan's Deployment Guide)
+              </h2>
+            </div>
+
+            <div className="space-y-4 font-sans text-sm text-gray-300">
+              <p className="text-gray-300">
+                Faijan, NOVA एक **Real-Time Voice Companion** है जो persistent server-side Node.js और WebSockets पर चलती है।
+              </p>
+
+              <div className="p-3 bg-red-950/20 border border-red-500/20 rounded-xl">
+                <h3 className="font-semibold text-red-300 flex items-center gap-1.5 mb-1 text-xs uppercase font-mono">
+                  ❌ Vercel पर एरर क्यों आता है?
+                </h3>
+                <p className="text-xs text-gray-300 leading-relaxed">
+                  Vercel एक "Serverless" प्लेटफॉर्म है। वहां कोई permanent running server नहीं होता। इसके serverish functions 10-15 seconds बाद बंद हो जाते हैं, जिससे NOVA का लगातार WebSocket Live Connection टूट जाता है और वह "बार-बार रीकनेक्ट / connection error" दिखाती है।
+                </p>
+              </div>
+
+              <div className="space-y-2.5">
+                <h3 className="font-semibold text-white flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: currentThemeConfig.primary }} />
+                  सही से पब्लिश/डोस्ट करने के 2 सबसे आसान रास्ते:
+                </h3>
+                
+                <div className="space-y-2 font-mono text-xs text-gray-400 pl-3">
+                  <div className="bg-white/5 p-2 rounded-lg border border-white/5">
+                    <p className="text-white font-bold mb-1">1. AI Studio Native Run (फ्री और सबसे बेस्ट):</p>
+                    <p className="font-sans text-[11px] leading-relaxed">
+                      AI Studio के ऊपर बने **Share / Deploy** बटन का उपयोग करें। यह आपकी ऐप को Google Cloud Run पर परमानेंट ऐक्टिव रखता है, जहां WebSockets 100% सही से लाइव चलते हैं।
+                    </p>
+                  </div>
+
+                  <div className="bg-white/5 p-2 rounded-lg border border-white/5">
+                    <p className="text-white font-bold mb-1">2. Docker-ready Container Hosting (जैसे Render / Railway):</p>
+                    <p className="font-sans text-[11px] leading-relaxed">
+                      आप GitHub repository को **Railway.app** या **Render.com** (Web Service tier) के साथ लिंक करें। यह दोनों प्लेटफॉर्म बिना किसी एडिशनल कॉन्फ़िगरेशन के WebSocket के साथ लाइव सपोर्ट करते हैं।
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-white/5 flex items-center justify-between">
+                <span className="text-[10px] font-mono opacity-50 uppercase">SYSTEM DIAGNOSTIC ACTIVE</span>
+                <button 
+                  onClick={() => setShowHostingGuide(false)}
+                  className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white font-bold text-xs uppercase cursor-pointer"
+                >
+                  समझ गया (Close)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
